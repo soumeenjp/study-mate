@@ -1,1 +1,13 @@
 
+{
+  "name": "STUDY MATE",
+  "short_name": "STUDY MATE",
+  "description": "自分だけの総合学習アプリ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#75c9f0",
+  "icons": []
+}
+
