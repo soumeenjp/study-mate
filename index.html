@@ -1,1 +1,79 @@
+<head>
+<link rel="stylesheet" href="style.css">
+</head>
 
+ <div class="app">
+
+  <header>
+    <h1>STUDY MATE</h1>
+    <p>今日も頑張ろう！</p>
+  </header>
+
+  <!-- 勉強タイマー -->
+  <section class="card timer-card">
+    <h2>勉強タイマー</h2>
+    <div id="time">00:00:00</div>
+    <button id="start">勉強を始める</button>
+    <button id="stop">休憩する</button>
+    <button id="reset">リセット</button>
+  </section>
+
+  <!-- ページ切り替えバナー -->
+  <section class="banner-area">
+    <button class="banner" id="flashcardBanner">
+      <span>📚</span>
+      <strong>暗記帳</strong>
+      <small>英単語・化学用語を覚えよう</small>
+    </button>
+
+    <button class="banner" id="checklistBanner">
+      <span>📝</span>
+      <strong>チェックリスト</strong>
+      <small>今日やることを管理しよう</small>
+    </button>
+  </section>
+
+  <!-- 暗記帳ページ -->
+  <section class="card page" id="flashcardPage" hidden>
+    <h2>暗記帳</h2>
+
+    <input id="question" type="text" placeholder="問題・単語を入力">
+    <input id="answer" type="text" placeholder="答え・意味を入力">
+
+    <button id="addCard">カードを追加</button>
+
+    <hr>
+
+    <h3 id="cardQuestion">カードを追加してね！</h3>
+    <p id="cardAnswer" hidden></p>
+
+    <button id="showAnswer">答えを見る</button>
+    <button id="nextCard">次のカード</button>
+    <button id="deleteCard" class="delete-button">このカードを削除</button>
+
+    <p id="cardCount">登録カード：0枚</p>
+  </section>
+
+  <!-- チェックリストページ -->
+  <section class="card page" id="checklistPage" hidden>
+    <h2>チェックリスト</h2>
+    <p class="description">今日やることを入力しよう！</p>
+
+    <input
+      id="taskInput"
+      type="text"
+      placeholder="例：英単語を50個覚える"
+    >
+
+    <button id="addTask">予定を追加</button>
+
+    <div id="taskList"></div>
+
+    <p id="taskCount">登録：0件</p>
+  </section>
+   
+</div>
+
+</div>
+
+<script src="script.js" defer></script>
