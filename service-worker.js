@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "study-mate-v2";
+const CACHE_NAME = "study-mate-v3";
 
 const FILES_TO_CACHE = [
   "./",
@@ -7,8 +7,8 @@ const FILES_TO_CACHE = [
   "./style.css",
   "./script.js",
   "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png"
+  "./icon-192(1).png",
+  "./icon-512(1).png"
 ];
 
 self.addEventListener("install", (event) => {
