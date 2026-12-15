@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "study-mate-v3";
+const CACHE_NAME = "study-mate-v4";
 
 const FILES_TO_CACHE = [
   "./",
@@ -11,15 +11,18 @@ const FILES_TO_CACHE = [
   "./icon-512(1).png"
 ];
 
+// インストール
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return cache.addAll(FILES_TO_CACHE);
     })
   );
+
   self.skipWaiting();
 });
 
+// 古いキャッシュを削除
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
@@ -30,9 +33,11 @@ self.addEventListener("activate", (event) => {
       );
     })
   );
+
   self.clients.claim();
 });
 
+// ページの読み込み
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
