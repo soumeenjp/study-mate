@@ -7,8 +7,8 @@ const FILES_TO_CACHE = [
   "./style.css",
   "./script.js",
   "./manifest.json",
-  "./icon-192(1).png",
-  "./icon-512(1).png"
+  "./icon-192(1)(1).png",
+  "./icon-512(1)(1).png"
 ];
 
 // インストール
