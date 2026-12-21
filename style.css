@@ -1,3 +1,4 @@
+
 body {
   margin: 0;
   padding: 20px;
@@ -61,7 +62,8 @@ button {
 }
 
 #start,
-#addCard {
+#addCard,
+#addTask {
   background: #4b8fe2;
   color: white;
 }
@@ -74,20 +76,33 @@ button {
   color: #3978bc;
 }
 
-/* 暗記帳 */
-#flashcard input {
+/* 入力欄 */
+#question,
+#answer,
+#cardTag,
+#taskInput,
+#taskDate {
+  display: block;
   width: 100%;
   box-sizing: border-box;
-  padding: 12px;
-  margin: 7px 0;
+  min-height: 52px;
+  padding: 14px;
+  margin: 9px 0;
   border: 1px solid #dce6f2;
   border-radius: 10px;
-  font-size: 15px;
+  font-size: 16px;
+  background: white;
 }
 
+/* 暗記帳 */
 #cardQuestion {
   color: #3978bc;
   text-align: center;
+  font-size: 20px;
+  font-weight: bold;
+  background: #f0f6ff;
+  padding: 18px;
+  border-radius: 12px;
   margin: 20px 0;
 }
 
@@ -104,13 +119,90 @@ button {
   margin-top: 18px;
 }
 
+#deleteCard,
+.task-delete {
+  background: #fff0f0;
+  color: #d9534f;
+}
+
 hr {
   border: none;
   border-top: 1px solid #eee;
   margin: 20px 0;
 }
 
-#deleteCard {
+/* タグ */
+#tagArea {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0;
+}
+
+.tag-button {
+  display: inline-block;
+  width: auto;
+  margin: 0;
+  padding: 9px 15px;
+  border-radius: 20px;
+  background: #eaf2fc;
+  color: #3978bc;
+  font-size: 13px;
+}
+
+.tag-button.selected {
+  background: #3978bc;
+  color: white;
+}
+
+/* チェックリスト */
+.task-item {
+  background: #f5f8fc;
+  border: 1px solid #e3ebf5;
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 12px;
+}
+
+.task-text {
+  font-size: 19px;
+  font-weight: bold;
+  line-height: 1.5;
+  color: #333;
+}
+
+.task-date {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #777;
+}
+
+.task-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.task-actions button {
+  width: auto;
+  flex: 1;
+  margin-top: 0;
+  padding: 11px 8px;
+  font-size: 14px;
+}
+
+.task-status {
+  background: #eaf2fc;
+  color: #3978bc;
+}
+
+.task-delete {
   background: #fff0f0;
   color: #d9534f;
+}
+
+/* 説明文 */
+.description {
+  color: #777;
+  font-size: 14px;
 }
