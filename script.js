@@ -1,11 +1,5 @@
 
-
 function initStudyMate() {
-
-  // =====================
-  // セーブ機能
-  // =====================
-
   const SAVE_KEY = "studyMateSave";
 
   function loadData() {
@@ -19,17 +13,14 @@ function initStudyMate() {
   let savedData = loadData();
 
   // =====================
-  // 勉強タイマー
+  // タイマー
   // =====================
 
   let seconds = Math.max(0, Number(savedData.seconds) || 0);
-
   let startedAt = Number.isFinite(savedData.startedAt)
     ? savedData.startedAt
     : null;
-
   let isRunning = savedData.isRunning === true && startedAt !== null;
-
   let timerId = null;
 
   const timeDisplay = document.getElementById("time");
@@ -38,9 +29,7 @@ function initStudyMate() {
   const resetButton = document.getElementById("reset");
 
   function getCurrentSeconds() {
-    if (!isRunning || startedAt === null) {
-      return seconds;
-    }
+    if (!isRunning || startedAt === null) return seconds;
 
     return seconds + Math.max(
       0,
@@ -67,18 +56,20 @@ function initStudyMate() {
 
   let cards = Array.isArray(savedData.cards)
     ? savedData.cards
+        .filter(card => card && typeof card.question === "string")
+        .map(card => ({
+          question: card.question,
+          answer: typeof card.answer === "string" ? card.answer : "",
+          tag: typeof card.tag === "string" ? card.tag : ""
+        }))
     : [];
 
   let currentIndex = Number(savedData.currentIndex) || 0;
+  currentIndex = cards.length
+    ? Math.min(Math.max(currentIndex, 0), cards.length - 1)
+    : 0;
 
-  if (cards.length > 0) {
-    currentIndex = Math.min(
-      Math.max(currentIndex, 0),
-      cards.length - 1
-    );
-  } else {
-    currentIndex = 0;
-  }
+  let selectedTag = "すべて";
 
   // =====================
   // チェックリストデータ
@@ -86,33 +77,29 @@ function initStudyMate() {
 
   let tasks = Array.isArray(savedData.tasks)
     ? savedData.tasks
+        .filter(task => task && typeof task.text === "string")
+        .map(task => ({
+          text: task.text,
+          status: ["〇", "△", "×"].includes(task.status)
+            ? task.status
+            : "〇",
+          date: typeof task.date === "string" ? task.date : ""
+        }))
     : [];
 
-  // 古いデータや不正な状態を補正
-  tasks = tasks
-    .filter(task => task && typeof task.text === "string")
-    .map(task => ({
-      text: task.text,
-      status: ["〇", "△", "×"].includes(task.status)
-        ? task.status
-        : "〇"
-    }));
-
   // =====================
-  // すべてのデータを保存
+  // 保存
   // =====================
 
   function saveData() {
-    const data = {
-      seconds: seconds,
-      startedAt: startedAt,
-      isRunning: isRunning,
-      cards: cards,
-      currentIndex: currentIndex,
-      tasks: tasks
-    };
-
-    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      seconds,
+      startedAt,
+      isRunning,
+      cards,
+      currentIndex,
+      tasks
+    }));
   }
 
   // =====================
@@ -162,7 +149,6 @@ function initStudyMate() {
   resetButton.addEventListener("click", resetTimer);
 
   document.addEventListener("visibilitychange", updateTime);
-
   window.addEventListener("pagehide", saveData);
 
   if (isRunning) {
@@ -175,48 +161,29 @@ function initStudyMate() {
   // ページ切り替え
   // =====================
 
-  const flashcardBanner =
-    document.getElementById("flashcardBanner");
-
-  const checklistBanner =
-    document.getElementById("checklistBanner");
-
-  const flashcardPage =
-    document.getElementById("flashcardPage");
-
-  const checklistPage =
-    document.getElementById("checklistPage");
+  const flashcardBanner = document.getElementById("flashcardBanner");
+  const checklistBanner = document.getElementById("checklistBanner");
+  const flashcardPage = document.getElementById("flashcardPage");
+  const checklistPage = document.getElementById("checklistPage");
 
   let currentPage = "home";
 
   function showPage(page) {
-
-    // 同じバナーをもう一度押すとホームに戻る
-    if (currentPage === page) {
-      page = "home";
-    }
+    if (currentPage === page) page = "home";
 
     currentPage = page;
-
     flashcardPage.hidden = page !== "flashcard";
     checklistPage.hidden = page !== "checklist";
 
-    flashcardBanner.classList.toggle(
-      "active",
-      page === "flashcard"
-    );
-
-    checklistBanner.classList.toggle(
-      "active",
-      page === "checklist"
-    );
+    flashcardBanner.classList.toggle("active", page === "flashcard");
+    checklistBanner.classList.toggle("active", page === "checklist");
   }
 
-  flashcardBanner.addEventListener("click", function() {
+  flashcardBanner.addEventListener("click", () => {
     showPage("flashcard");
   });
 
-  checklistBanner.addEventListener("click", function() {
+  checklistBanner.addEventListener("click", () => {
     showPage("checklist");
   });
 
@@ -235,28 +202,87 @@ function initStudyMate() {
   const cardAnswer = document.getElementById("cardAnswer");
   const cardCount = document.getElementById("cardCount");
 
+  // タグ入力欄を追加
+  const tagInput = document.createElement("input");
+  tagInput.type = "text";
+  tagInput.id = "cardTag";
+  tagInput.placeholder = "タグを入力（例：英語、化学）";
+  answerInput.insertAdjacentElement("afterend", tagInput);
+
+  // タグ一覧
+  const tagArea = document.createElement("div");
+  tagArea.id = "tagArea";
+  tagInput.insertAdjacentElement("afterend", tagArea);
+
+  function getTags() {
+    return [...new Set(
+      cards.map(card => card.tag).filter(tag => tag)
+    )];
+  }
+
+  function renderTags() {
+    tagArea.innerHTML = "";
+
+    const tags = ["すべて", ...getTags()];
+
+    tags.forEach(tag => {
+      const button = document.createElement("button");
+      button.className = "tag-button";
+      button.textContent = tag;
+
+      if (selectedTag === tag) {
+        button.classList.add("selected");
+      }
+
+      button.addEventListener("click", () => {
+        selectedTag = tag;
+        renderTags();
+        displayCard();
+      });
+
+      tagArea.appendChild(button);
+    });
+  }
+
+  function getVisibleCards() {
+    if (selectedTag === "すべて") return cards;
+
+    return cards.filter(card => card.tag === selectedTag);
+  }
+
   function displayCard() {
-    if (cards.length === 0) {
-      cardQuestion.textContent = "カードを追加してね！";
+    const visibleCards = getVisibleCards();
+
+    if (visibleCards.length === 0) {
+      cardQuestion.textContent =
+        cards.length === 0
+          ? "カードを追加してね！"
+          : "このタグのカードはありません";
+
       cardAnswer.hidden = true;
-      cardCount.textContent = "登録カード：0枚";
+      cardCount.textContent = "表示カード：0枚";
       showAnswerButton.textContent = "答えを見る";
       return;
     }
 
-    cardQuestion.textContent = cards[currentIndex].question;
-    cardAnswer.textContent = cards[currentIndex].answer;
+    currentIndex = Math.min(currentIndex, visibleCards.length - 1);
 
+    const card = visibleCards[currentIndex];
+
+    cardQuestion.textContent = card.question;
+    cardAnswer.textContent = card.answer;
     cardAnswer.hidden = true;
+
     showAnswerButton.textContent = "答えを見る";
 
     cardCount.textContent =
-      "登録カード：" + cards.length + "枚";
+      "表示カード：" + visibleCards.length + "枚 / 全" + cards.length + "枚";
   }
 
-  addCardButton.addEventListener("click", function() {
+  addCardButton.addEventListener("click", () => {
     const question = questionInput.value.trim();
     const answer = answerInput.value.trim();
+    const tag = tagInput.value.trim();
 
     if (!question || !answer) {
       alert("問題と答えを入力してね！");
@@ -264,21 +290,25 @@ function initStudyMate() {
     }
 
     cards.push({
-      question: question,
-      answer: answer
+      question,
+      answer,
+      tag
     });
 
+    selectedTag = "すべて";
     currentIndex = cards.length - 1;
 
     questionInput.value = "";
     answerInput.value = "";
+    tagInput.value = "";
 
+    renderTags();
     displayCard();
     saveData();
   });
 
-  showAnswerButton.addEventListener("click", function() {
-    if (cards.length === 0) return;
+  showAnswerButton.addEventListener("click", () => {
+    if (getVisibleCards().length === 0) return;
 
     cardAnswer.hidden = !cardAnswer.hidden;
 
@@ -286,33 +316,38 @@ function initStudyMate() {
       cardAnswer.hidden ? "答えを見る" : "答えを隠す";
   });
 
-  nextCardButton.addEventListener("click", function() {
-    if (cards.length === 0) return;
+  nextCardButton.addEventListener("click", () => {
+    const visibleCards = getVisibleCards();
+    if (visibleCards.length === 0) return;
 
-    currentIndex = (currentIndex + 1) % cards.length;
+    currentIndex = (currentIndex + 1) % visibleCards.length;
 
     displayCard();
     saveData();
   });
 
-  deleteCardButton.addEventListener("click", function() {
-    if (cards.length === 0) return;
+  deleteCardButton.addEventListener("click", () => {
+    const visibleCards = getVisibleCards();
+    if (visibleCards.length === 0) return;
 
-    if (!confirm("このカードを削除してもいい？")) {
-      return;
-    }
+    if (!confirm("このカードを削除してもいい？")) return;
 
-    cards.splice(currentIndex, 1);
+    const cardToDelete = visibleCards[currentIndex];
+    const actualIndex = cards.indexOf(cardToDelete);
+
+    cards.splice(actualIndex, 1);
 
     currentIndex = Math.min(
       currentIndex,
-      Math.max(0, cards.length - 1)
+      Math.max(0, getVisibleCards().length - 1)
     );
 
+    renderTags();
     displayCard();
     saveData();
   });
 
+  renderTags();
   displayCard();
 
   // =====================
@@ -324,14 +359,32 @@ function initStudyMate() {
   const taskList = document.getElementById("taskList");
   const taskCount = document.getElementById("taskCount");
 
+  // 日付入力欄を追加
+  const dateInput = document.createElement("input");
+  dateInput.type = "date";
+  dateInput.id = "taskDate";
+  dateInput.setAttribute("aria-label", "予定の日付");
+
+  taskInput.insertAdjacentElement("afterend", dateInput);
+
   const statusOrder = ["〇", "△", "×"];
 
   function renderTasks() {
-
     taskList.innerHTML = "";
 
-    tasks.forEach(function(task, index) {
+    // 日付が近い順。日付なしは最後に表示
+    const sortedTasks = tasks
+      .map((task, index) => ({ task, index }))
+      .sort((a, b) => {
+        if (!a.task.date && !b.task.date) return a.index - b.index;
+        if (!a.task.date) return 1;
+        if (!b.task.date) return -1;
 
+        return a.task.date.localeCompare(b.task.date)
+          || a.index - b.index;
+      });
+
+    sortedTasks.forEach(({ task, index }) => {
       const item = document.createElement("div");
       item.className = "task-item";
 
@@ -339,7 +392,15 @@ function initStudyMate() {
       text.className = "task-text";
       text.textContent = task.text;
 
-      // 状態ボタン
+      const date = document.createElement("span");
+      date.className = "task-date";
+      date.textContent = task.date
+        ? "予定日：" + task.date.replaceAll("-", "/")
+        : "日付未設定";
+
+      const actions = document.createElement("div");
+      actions.className = "task-actions";
+
       const statusButton = document.createElement("button");
       statusButton.className = "task-status";
 
@@ -363,63 +424,56 @@ function initStudyMate() {
 
       updateStatusButton();
 
-      statusButton.addEventListener("click", function() {
-
-        const currentStatus =
-          statusOrder.indexOf(task.status);
-
-        task.status =
-          statusOrder[(currentStatus + 1) % 3];
+      statusButton.addEventListener("click", () => {
+        const currentStatus = statusOrder.indexOf(task.status);
+        task.status = statusOrder[(currentStatus + 1) % 3];
 
         updateStatusButton();
         saveData();
       });
 
-      // 削除ボタン
       const deleteButton = document.createElement("button");
       deleteButton.className = "task-delete";
       deleteButton.textContent = "削除";
-      deleteButton.setAttribute("aria-label", "予定を削除");
 
-      deleteButton.addEventListener("click", function() {
-
-        if (!confirm("この予定を削除してもいい？")) {
-          return;
-        }
+      deleteButton.addEventListener("click", () => {
+        if (!confirm("この予定を削除してもいい？")) return;
 
         tasks.splice(index, 1);
-
         renderTasks();
         saveData();
       });
 
+      actions.appendChild(statusButton);
+      actions.appendChild(deleteButton);
+
       item.appendChild(text);
-      item.appendChild(statusButton);
-      item.appendChild(deleteButton);
+      item.appendChild(date);
+      item.appendChild(actions);
 
       taskList.appendChild(item);
     });
 
-    taskCount.textContent =
-      "登録：" + tasks.length + "件";
+    taskCount.textContent = "登録：" + tasks.length + "件";
   }
 
-  // 予定を追加
-  addTaskButton.addEventListener("click", function() {
-
+  addTaskButton.addEventListener("click", () => {
     const text = taskInput.value.trim();
+    const date = dateInput.value;
 
-    if (text === "") {
+    if (!text) {
       alert("やることを入力してね！");
       return;
     }
 
     tasks.push({
-      text: text,
-      status: "〇"
+      text,
+      status: "〇",
+      date
     });
 
     taskInput.value = "";
+    dateInput.value = "";
 
     renderTasks();
     saveData();
@@ -427,7 +481,6 @@ function initStudyMate() {
 
   renderTasks();
 
-  // 初期状態を保存
   saveData();
 }
 
@@ -436,4 +489,3 @@ if (document.readyState === "loading") {
 } else {
   initStudyMate();
 }
-
