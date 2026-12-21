@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "study-mate-v4";
+const CACHE_NAME = "study-mate-v5";
 
 const FILES_TO_CACHE = [
   "./",
@@ -37,13 +37,25 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// ページの読み込み
+// 最新ファイルを優先して読み込む
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return cached || fetch(event.request);
-    })
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.ok) {
+          const responseCopy = response.clone();
+
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseCopy);
+          });
+        }
+
+        return response;
+      })
+      .catch(() => {
+        return caches.match(event.request);
+      })
   );
 });
